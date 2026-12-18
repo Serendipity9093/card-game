@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nine Lanterns — a trick-taking card duel</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="bg" width="1280" height="720"></canvas>
+
+  <!-- opponent -->
+  <div id="oppBar" class="bar">
+    <div class="who">
+      <div class="avatar ferryman" aria-hidden="true"></div>
+      <div>
+        <div class="name">The Ferryman</div>
+        <div class="sub" id="oppSub">waiting on the far shore</div>
+      </div>
+    </div>
+    <div class="lanterns" id="oppLanterns" title="Ferryman's light"></div>
+    <div class="hpwrap"><div class="hpnum" id="oppHp">36</div><div class="hplabel">light</div></div>
+    <div class="bidbox" id="oppBidBox"><span class="bidlabel">bid</span><span class="bidval" id="oppBid">–</span><span class="bidlabel">won</span><span class="bidval" id="oppWon">0</span></div>
+  </div>
+  <div id="oppHand" class="hand opp"></div>
+
+  <!-- centre table -->
+  <div id="table">
+    <div id="trumpBox">
+      <div class="trumpLabel">trump</div>
+      <div id="trumpIcon"></div>
+      <div id="trumpName">Ember</div>
+      <div id="roundLabel">Round 1 · 5 cards</div>
+      <div id="stakeLabel">stake ×1</div>
+    </div>
+    <div id="trickArea">
+      <div class="slot" id="slotOpp"><div class="slotTag">Ferryman</div></div>
+      <div id="trickMsg"></div>
+      <div class="slot" id="slotYou"><div class="slotTag">You</div></div>
+    </div>
+    <div id="deckBox">
+      <div class="deckPile" aria-hidden="true"><div class="deckCard d3"></div><div class="deckCard d2"></div><div class="deckCard d1"></div></div>
+      <div id="deckCount">38</div>
+      <div class="deckLabel">in the river deck</div>
+      <div id="lastTrick"></div>
+    </div>
+  </div>
+
+  <div id="banner"></div>
+  <div id="toast"></div>
+  <div id="floaters"></div>
+
+  <!-- player -->
+  <div id="youHand" class="hand you"></div>
+  <div id="youBar" class="bar">
+    <div class="who">
+      <div class="avatar traveler" aria-hidden="true"></div>
+      <div>
+        <div class="name">You, the Traveler</div>
+        <div class="sub" id="youSub">cross before your light goes out</div>
+      </div>
+    </div>
+    <div class="lanterns" id="youLanterns" title="Your light"></div>
+    <div class="hpwrap"><div class="hpnum" id="youHp">36</div><div class="hplabel">light</div></div>
+    <div class="bidbox" id="youBidBox"><span class="bidlabel">bid</span><span class="bidval" id="youBid">–</span><span class="bidlabel">won</span><span class="bidval" id="youWon">0</span></div>
+    <div class="barBtns">
+      <button id="helpBtn" class="smallBtn" title="How to play (H)">? How to play</button>
+      <button id="muteBtn" class="smallBtn" title="Sound on/off (M)">♪ Sound</button>
+      <button id="quitBtn" class="smallBtn" title="Back to title">Title</button>
+    </div>
+  </div>
+
+  <!-- bidding panel -->
+  <div id="bidPanel" class="panel hidden">
+    <div class="panelTitle">How many tricks will you take?</div>
+    <div class="panelText" id="bidHint">Exact bid: the Ferryman loses light. Miss, and the river takes yours.</div>
+    <div class="stakeRow">
+      <span class="stakeWord">Stake</span>
+      <button class="stakeBtn sel" data-stake="1">×1 steady</button>
+      <button class="stakeBtn" data-stake="2">×2 bold</button>
+      <button class="stakeBtn" data-stake="3">×3 reckless</button>
+      <span class="stakeNote" id="stakeNote">damage ×1, both ways</span>
+    </div>
+    <div id="bidBtns"></div>
+    <div class="panelFoot">keys 0–9 bid · S cycles stake</div>
+  </div>
+
+  <!-- title screen -->
+  <div id="titleScreen">
+    <div class="titleLanterns" aria-hidden="true"></div>
+    <h1>NINE<br>LANTERNS</h1>
+    <div class="tagline">a trick-taking card duel on the night river</div>
+    <p class="titleStory">The Ferryman will carry you across — if your light outlasts his.
+      Bid exactly how many tricks you will take, then play your hand card by card.
+      Call it right and his lanterns gutter; call it wrong and the river drinks yours.</p>
+    <div class="diffRow">
+      <button class="diffBtn" data-diff="calm">Calm crossing<span>gentle Ferryman</span></button>
+      <button class="diffBtn sel" data-diff="standard">Standard<span>a fair duel</span></button>
+      <button class="diffBtn" data-diff="fierce">Fierce<span>he counts every card</span></button>
+    </div>
+    <button id="startBtn">Light the lanterns — play</button>
+    <div class="titleFoot">
+      <button id="titleHelpBtn" class="smallBtn">? How to play</button>
+      <span id="bestLine"></span>
+    </div>
+    <div class="controlsLine">mouse or ← → + Enter to play a card · 0–9 to bid · H help · M mute</div>
+  </div>
+
+  <!-- help overlay -->
+  <div id="helpOverlay" class="overlay hidden">
+    <div class="sheet">
+      <h2>How to play</h2>
+      <div class="helpCols">
+        <div>
+          <h3>The duel</h3>
+          <p>You and the Ferryman each start with <b>36 light</b>. Rounds grow from
+          5 cards to 9. Put out all of his light to cross the river; lose yours and
+          you drift.</p>
+          <h3>Bid first</h3>
+          <p>Each round a <b>trump suit</b> is lit. Study your hand and bid how many
+          tricks you will take. You may also raise the <b>stake</b> (×2, ×3) —
+          it multiplies the damage either way.</p>
+          <h3>Exact or nothing</h3>
+          <p>Hit your bid exactly: the Ferryman loses <b>4 + 2×bid</b> light.
+          Miss by k: <b>you</b> lose <b>3 + 2×k</b>. Bidding 0 and taking none
+          still burns him for 4.</p>
+        </div>
+        <div>
+          <h3>Taking tricks</h3>
+          <p>The leader plays a card; you <b>must follow suit</b> if you can.
+          Highest card of the led suit wins the trick — unless a <b>trump</b>
+          is played, which beats everything but a higher trump. The winner
+          leads the next trick. Courts rank Herald 10, Keeper 11, Sovereign 12.</p>
+          <h3>The Ninth Lantern</h3>
+          <p>The <b>9 of trump</b> is the Ninth Lantern: win a trick with it and
+          you relight <b>+3 light</b>. Guard it, or spend it to steal a trick
+          you must not take — your call.</p>
+          <h3>Controls</h3>
+          <p>Click a card, or ← → to choose and Enter to play. Number keys bid,
+          S cycles stake, H closes this, M mutes.</p>
+        </div>
+      </div>
+      <button id="helpClose" class="bigBtn">Back to the river</button>
+    </div>
+  </div>
+
+  <!-- round summary -->
+  <div id="roundOverlay" class="overlay hidden">
+    <div class="sheet narrow">
+      <h2 id="roundTitle">Round 1</h2>
+      <div id="roundLines"></div>
+      <button id="roundNext" class="bigBtn">Next round</button>
+    </div>
+  </div>
+
+  <!-- match end -->
+  <div id="endOverlay" class="overlay hidden">
+    <div class="sheet narrow">
+      <div id="endArt" aria-hidden="true"></div>
+      <h2 id="endTitle">You crossed the river</h2>
+      <p id="endText"></p>
+      <div id="endStats"></div>
+      <div class="endBtns">
+        <button id="againBtn" class="bigBtn">Play again</button>
+        <button id="endTitleBtn" class="bigBtn ghost">Title</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="src/sound.js"></script>
+<script src="src/art.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
